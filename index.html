@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RotaCold - Sistema de Telemetria de Frios</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Favicon - Ícone do site -->
+    <link rel="icon" href="rotasystem.png" type="image/png">
+    
+    <style>
+        :root {
+            --primary: #1a2a3a;
+            --primary-dark: #0f1a24;
+            --primary-light: rgba(26, 42, 58, 0.1);
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border: #dee2e6;
+            --text: #333333;
+            --text-light: #6c757d;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1001;
+        }
+
+        .logo img {
+            height: 50px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Menu Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        /* Hero Section - CENTRALIZADO VERTICALMENTE */
+        .hero {
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('hero.jpg') center/cover no-repeat,
+                linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 0;
+            text-align: center;
+            margin-top: 80px;
+            position: relative;
+            height: calc(100vh - 80px);
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            transform: translateY(-20px);
+        }
+
+        .hero-title {
+            margin-bottom: 30px;
+        }
+
+        .hero-title h1 {
+            font-size: 52px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-title .subtitle {
+            font-size: 26px;
+            opacity: 0.9;
+            font-weight: 400;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Sections */
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 36px;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            font-size: 18px;
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--primary);
+            font-size: 32px;
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            flex-grow: 1;
+        }
+
+        /* Imagem abaixo das funcionalidades */
+        .features-image {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .features-image img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            object-fit: contain;
+        }
+
+        .features-image-caption {
+            margin-top: 15px;
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        /* How It Works - LAYOUT MELHORADO */
+        .how-it-works {
+            background: var(--light);
+        }
+
+        .steps-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            position: relative;
+        }
+
+        /* Linha vertical conectando os passos */
+        .steps::before {
+            content: '';
+            position: absolute;
+            left: 40px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary);
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(26, 42, 58, 0.3);
+            position: relative;
+            z-index: 3;
+        }
+
+        .step-content {
+            flex: 1;
+            padding-top: 10px;
+        }
+
+        .step-content h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: var(--dark);
+        }
+
+        .step-content p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Imagem abaixo de como funciona - TAMANHO REDUZIDO */
+        .how-it-works-image {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .how-it-works-image img {
+            max-width: 60%;
+            max-height: 400px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            object-fit: contain;
+        }
+
+        .how-it-works-image-caption {
+            margin-top: 15px;
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        /* Benefits */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .benefit-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .benefit-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .benefit-content h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .benefit-content p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Vídeo abaixo das vantagens - TAMANHO REDUZIDO E PLAYER MELHORADO */
+        .video-container {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .video-wrapper {
+            max-width: 700px;
+            margin: 0 auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            background: #000;
+            position: relative;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            display: block;
+            background: #000;
+        }
+
+        /* Customização dos controles do vídeo para melhor visibilidade */
+        .video-wrapper video::-webkit-media-controls-panel {
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+        }
+
+        .video-wrapper video::-webkit-media-controls-play-button {
+            background-color: var(--primary);
+            border-radius: 50%;
+            margin: 0 10px;
+        }
+
+        .video-wrapper video::-webkit-media-controls-current-time-display,
+        .video-wrapper video::-webkit-media-controls-time-remaining-display {
+            color: white;
+            font-weight: 500;
+        }
+
+        .video-wrapper video::-webkit-media-controls-timeline {
+            background-color: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            margin: 0 10px;
+        }
+
+        .video-wrapper video::-webkit-media-controls-volume-slider,
+        .video-wrapper video::-webkit-media-controls-mute-button {
+            filter: invert(1);
+        }
+
+        .video-caption {
+            margin-top: 20px;
+            font-style: italic;
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        /* Loading state para o vídeo */
+        .video-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            z-index: 3;
+            text-align: center;
+            background: rgba(0,0,0,0.7);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .video-loading i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+            color: var(--primary);
+        }
+
+        .video-loading p {
+            color: white;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* CTA Section */
+        .cta {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: center;
+            padding: 80px 0;
+        }
+
+        .cta h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .cta p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0.9;
+        }
+
+        /* Footer - ATUALIZADO */
+        footer {
+            background: white;
+            color: var(--primary);
+            padding: 50px 0 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .footer-column p, .footer-column a {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary-dark);
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .contact-info i {
+            margin-right: 10px;
+            margin-top: 3px;
+            color: var(--primary);
+            width: 16px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: var(--primary);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 992px) {
+            .features-grid,
+            .benefits-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .hero-title h1 {
+                font-size: 42px;
+            }
+            
+            .hero-title .subtitle {
+                font-size: 22px;
+            }
+
+            .how-it-works-image img {
+                max-width: 80%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Header e Navegação Mobile */
+            .hamburger {
+                display: flex;
+            }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100vh;
+                background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: left 0.3s ease;
+                z-index: 1000;
+            }
+            
+            .nav-links.active {
+                left: 0;
+            }
+            
+            .nav-links a {
+                padding: 20px 30px;
+                font-size: 20px;
+                width: 100%;
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                transition: all 0.3s ease;
+            }
+            
+            .nav-links a:last-child {
+                border-bottom: none;
+            }
+            
+            .nav-links a:hover {
+                background: rgba(255, 255, 255, 0.15);
+                transform: translateX(10px);
+            }
+            
+            /* Hamburger Animation */
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+            
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+            
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -6px);
+            }
+            
+            /* Hero Section */
+            .header-content {
+                flex-direction: row;
+            }
+            
+            .hero {
+                height: calc(100vh - 80px);
+                min-height: 500px;
+                margin-top: 80px;
+            }
+            
+            .hero-title h1 {
+                font-size: 36px;
+            }
+            
+            .hero-title .subtitle {
+                font-size: 20px;
+            }
+            
+            .hero p {
+                font-size: 18px;
+            }
+            
+            /* How It Works - MOBILE */
+            .steps::before {
+                left: 30px;
+            }
+            
+            .step {
+                gap: 20px;
+            }
+            
+            .step-number {
+                width: 60px;
+                height: 60px;
+                font-size: 22px;
+            }
+            
+            .step-content h3 {
+                font-size: 20px;
+            }
+            
+            .step-content p {
+                font-size: 15px;
+            }
+
+            .how-it-works-image img {
+                max-width: 90%;
+                max-height: 300px;
+            }
+            
+            /* Grids */
+            .features-grid,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            /* Footer */
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-content {
+                padding: 0 15px;
+            }
+            
+            .hero {
+                height: calc(100vh - 80px);
+                min-height: 450px;
+            }
+            
+            .hero-content {
+                padding: 0 15px;
+                transform: translateY(-10px);
+            }
+            
+            .hero-title h1 {
+                font-size: 32px;
+            }
+            
+            .hero-title .subtitle {
+                font-size: 18px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+            
+            .section-title h2 {
+                font-size: 28px;
+            }
+            
+            /* How It Works - MOBILE PEQUENO */
+            .steps::before {
+                left: 25px;
+            }
+            
+            .step {
+                gap: 15px;
+                flex-direction: column;
+                text-align: center;
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                box-shadow: var(--shadow);
+            }
+            
+            .step-number {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                align-self: center;
+            }
+            
+            .step-content h3 {
+                font-size: 18px;
+                margin-bottom: 10px;
+            }
+            
+            .step-content p {
+                font-size: 14px;
+            }
+
+            .how-it-works-image img {
+                max-width: 95%;
+                max-height: 250px;
+            }
+            
+            .feature-card,
+            .benefit-card {
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+            
+            section {
+                padding: 60px 0;
+            }
+            
+            .cta h2 {
+                font-size: 28px;
+            }
+            
+            .cta p {
+                font-size: 16px;
+            }
+
+            .video-wrapper {
+                max-width: 100%;
+            }
+
+            .video-wrapper video {
+                max-height: 300px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .hero-title h1 {
+                font-size: 28px;
+            }
+            
+            .hero-title .subtitle {
+                font-size: 16px;
+            }
+            
+            .hero p {
+                font-size: 14px;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .hero-content > div {
+                flex-direction: column;
+            }
+            
+            /* How It Works - MOBILE MUITO PEQUENO */
+            .steps::before {
+                display: none;
+            }
+            
+            .step {
+                padding: 20px;
+            }
+            
+            .step-number {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+
+            .how-it-works-image img {
+                max-width: 100%;
+                max-height: 200px;
+            }
+            
+            /* Menu Mobile - Ajustes finos */
+            .nav-links a {
+                padding: 18px 25px;
+                font-size: 18px;
+            }
+
+            .video-wrapper video {
+                max-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <img src="logo.png" alt="Rota System Logo">
+            </div>
+            
+            <nav class="nav-links" id="navLinks">
+                <a href="#features">Funcionalidades</a>
+                <a href="#how-it-works">Como Funciona</a>
+                <a href="#benefits">Vantagens</a>
+                <a href="#contact">Contato</a>
+            </nav>
+            
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section - CENTRALIZADO VERTICALMENTE -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-title">
+                <h1>RotaCold</h1>
+                <div class="subtitle">Sistema de Telemetria de Frios</div>
+            </div>
+            <p>O RotaCold é a solução completa de telemetria para monitoramento de temperatura e umidade em tempo real durante o transporte de produtos refrigerados.</p>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <a href="#features" class="btn">Conhecer Funcionalidades</a>
+                <a href="https://wa.me/5554991442043?text=Olá! Gostaria de agendar uma demonstração do RotaCold" target="_blank" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Agendar Demonstração
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Funcionalidades do RotaCold</h2>
+                <p>Uma solução completa para garantir a qualidade e segurança dos seus produtos refrigerados</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <h3>Sensores Inteligentes</h3>
+                    <p>Sensores compactos que medem temperatura e umidade a cada 3 minutos, garantindo monitoramento contínuo da carga.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bluetooth-b"></i>
+                    </div>
+                    <h3>Conexão Bluetooth</h3>
+                    <p>Instalação simples e rápida através de conexão Bluetooth, sem necessidade de fiação complexa.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Alertas Personalizados</h3>
+                    <p>Configure limites de temperatura ideais e receba alertas instantâneos quando houver desvios.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Relatórios Detalhados</h3>
+                    <p>Gere relatórios completos com histórico de temperatura e umidade para auditorias e análises.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Monitoramento em Tempo Real</h3>
+                    <p>Acompanhe a temperatura das suas cargas em tempo real através de dashboard intuitivo.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Conformidade Regulatória</h3>
+                    <p>Atenda às exigências da ANVISA e demais órgãos reguladores com registros precisos e confiáveis.</p>
+                </div>
+            </div>
+            
+            <!-- Imagem abaixo das funcionalidades -->
+            <div class="features-image">
+                <img src="./dashboard.png">
+                <p class="features-image-caption">Dashboard do sistema RotaCold mostrando monitoramento em tempo real</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section - LAYOUT MELHORADO -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <div class="section-title">
+                <h2>Como o RotaCold Funciona</h2>
+                <p>Implementação simples em 4 passos para garantir a qualidade dos seus produtos refrigerados</p>
+            </div>
+            <div class="steps-container">
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Instalação dos Sensores</h3>
+                            <p>Posicione até 6 sensores internos na carga de forma estratégica. Os sensores se conectam via Bluetooth e não exigem instalação complexa.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Configuração dos Limites</h3>
+                            <p>Defina no sistema as temperaturas ideais para seus produtos. O gestor de frota pode configurar alertas personalizados.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Monitoramento Contínuo</h3>
+                            <p>Os sensores coletam dados de temperatura e umidade a cada 3 minutos e transmitem para a plataforma em tempo real.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Alertas e Ações</h3>
+                            <p>Receba notificações imediatas quando houver desvios de temperatura e tome ações corretivas rapidamente.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Imagem abaixo de como funciona - TAMANHO REDUZIDO -->
+            <div class="how-it-works-image">
+                <img src="./sensores.jpg" alt="Pessoa segurando os sensores RotaCold">
+                <p class="how-it-works-image-caption">Sensores RotaCold - Compactos e de fácil instalação</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section id="benefits">
+        <div class="container">
+            <div class="section-title">
+                <h2>Vantagens do RotaCold</h2>
+                <p>Benefícios tangíveis para sua operação de transporte refrigerado</p>
+            </div>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>Redução de Perdas</h3>
+                        <p>Minimize perdas financeiras causadas por produtos estragados devido a variações de temperatura.</p>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>Otimização de Processos</h3>
+                        <p>Identifique pontos críticos na cadeia de frio e otimize seus processos logísticos.</p>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>Conformidade e Qualidade</h3>
+                        <p>Garanta a conformidade com regulamentações e mantenha a qualidade dos produtos.</p>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>Monitoramento 24/7</h3>
+                        <p>Acompanhe suas cargas em tempo real, 24 horas por dia, 7 dias por semana.</p>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>Decisões Baseadas em Dados</h3>
+                        <p>Tomadas de decisão mais assertivas com base em dados precisos e em tempo real.</p>
+                    </div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h3>Eficiência Operacional</h3>
+                        <p>Reduza custos operacionais e aumente a eficiência da sua frota refrigerada.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vídeo abaixo das vantagens - TAMANHO REDUZIDO -->
+            <div class="video-container">
+                <div class="video-wrapper">
+                    <video controls poster="video-poster.jpg">
+                        <source src="video-rotacold.mp4" type="video/mp4">
+                        <source src="video-rotacold.webm" type="video/webm">
+                        Seu navegador não suporta a tag de vídeo.
+                    </video>
+                    <div class="video-loading" id="videoLoading">
+                        <i class="fas fa-play-circle"></i>
+                        <p>Clique para reproduzir o vídeo</p>
+                    </div>
+                </div>
+                <p class="video-caption">Elisandro Boeno, CTO da Rota System, apresenta o RotaCold</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <h2>Pronto para revolucionar seu controle de temperatura?</h2>
+            <p>Entre em contato conosco e solicite uma demonstração gratuita do sistema RotaCold.</p>
+            <a href="https://wa.me/5554991442043?text=Olá! Gostaria de agendar uma demonstração do RotaCold" target="_blank" class="btn btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> Agendar Demonstração
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer - ATUALIZADO -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>RotaCold</h3>
+                    <p>Sistema de telemetria de frios da Rota System, garantindo o controle total da cadeia de frio para seus produtos refrigerados.</p>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/share/16wBXg6wX2/?mibextid=wwXIfr" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/rotasystem/" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.linkedin.com/company/rotasystem" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Endereços</h3>
+                    <div class="contact-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Matriz</strong><br>
+                            Rua João Luiz Zatti, 130<br>
+                            Centro, Ibiraiaras/RS
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Extensão</strong><br>
+                            Av. Pres. Vargas, 541<br>
+                            Vila Lucas Araujo, Sala 103<br>
+                            CEPV, Passo Fundo/RS
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Atendimento</h3>
+                    <div class="contact-info">
+                        <i class="fas fa-phone"></i>
+                        <div>0800-355-1555</div>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-phone"></i>
+                        <div>(54) 3514-1455</div>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-mobile-alt"></i>
+                        <div>(54) 9 9708-9069</div>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-mobile-alt"></i>
+                        <div>(54) 9 9656-4421</div>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-mobile-alt"></i>
+                        <div>(54) 9 9974-4896</div>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-envelope"></i>
+                        <div>contato@rotasystem.com.br</div>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Links Rápidos</h3>
+                    <a href="#features">Funcionalidades</a>
+                    <a href="#how-it-works">Como Funciona</a>
+                    <a href="#benefits">Vantagens</a>
+                   
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; <span id="currentYear"></span> Rota System - Todos os direitos reservados</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Hamburger
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+            document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : '';
+        });
+
+        // Fechar menu ao clicar em um link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Add scroll effect to header
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.style.padding = '10px 0';
+                header.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+            } else {
+                header.style.padding = '20px 0';
+                header.style.boxShadow = 'var(--shadow)';
+            }
+        });
+
+        // Animation on scroll
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.feature-card, .benefit-card, .step');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        // Set initial state for animation
+        document.querySelectorAll('.feature-card, .benefit-card, .step').forEach(element => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(20px)';
+            element.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        });
+
+        // Run animation on load and scroll
+        window.addEventListener('load', animateOnScroll);
+        window.addEventListener('scroll', animateOnScroll);
+
+        // Atualizar ano atual no copyright
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Video loading state
+        const video = document.querySelector('video');
+        const videoLoading = document.getElementById('videoLoading');
+
+        if (video) {
+            video.addEventListener('loadstart', () => {
+                videoLoading.style.display = 'block';
+            });
+
+            video.addEventListener('canplay', () => {
+                videoLoading.style.display = 'none';
+            });
+
+            video.addEventListener('play', () => {
+                videoLoading.style.display = 'none';
+            });
+
+            // Hide loading when user interacts
+            video.addEventListener('click', () => {
+                videoLoading.style.display = 'none';
+            });
+
+            // Auto-hide loading after 3 seconds if video doesn't load
+            setTimeout(() => {
+                videoLoading.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
